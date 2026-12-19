@@ -4,11 +4,13 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"net/http"
+	"strings"
+	"time"
+
 	"github.com/1f349/lantana/database"
 	"github.com/charmbracelet/log"
 	"golang.org/x/crypto/bcrypt"
-	"net/http"
-	"strings"
 
 	_ "github.com/go-sql-driver/mysql"
 )
@@ -38,6 +40,7 @@ var authError = errors.New("auth context error")
 
 func NewAuth(dbStr string, logger *log.Logger) *Auth {
 	dbOpen, err := sql.Open("mysql", dbStr)
+
 	if err != nil {
 		logger.Fatal("sql.Open()", "err", err)
 	}
@@ -45,7 +48,10 @@ func NewAuth(dbStr string, logger *log.Logger) *Auth {
 	if err != nil {
 		logger.Fatal("db.Ping()", "err", err)
 	}
-
+	dbOpen.SetConnMaxIdleTime(time.Minute * 5)
+	dbOpen.SetConnMaxLifetime(time.Hour)
+	dbOpen.SetMaxIdleConns(16)
+	dbOpen.SetMaxOpenConns(24)
 	dbQueries := database.New(dbOpen)
 
 	return &Auth{DB: dbQueries}

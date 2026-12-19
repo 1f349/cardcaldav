@@ -1,13 +1,17 @@
 package cardcaldav
 
 import (
+	"strings"
+
 	"github.com/charmbracelet/log"
 	"github.com/rs/zerolog"
 	log0 "github.com/rs/zerolog/log"
-	"strings"
 )
 
-type zeroToCharmLogger struct{ logger *log.Logger }
+type zeroToCharmLogger struct {
+	logger *log.Logger
+	level  int
+}
 
 func (z *zeroToCharmLogger) Write(p []byte) (n int, err error) {
 	s := string(p)
@@ -19,10 +23,19 @@ func (z *zeroToCharmLogger) Write(p []byte) (n int, err error) {
 	switch inLevel {
 	case "TRC", "DBG":
 		level = log.DebugLevel
+		if z.level < 3 {
+			return len(p), err
+		}
 	case "INF":
 		level = log.InfoLevel
+		if z.level < 2 {
+			return len(p), err
+		}
 	case "WRN":
 		level = log.WarnLevel
+		if z.level < 1 {
+			return len(p), err
+		}
 	case "ERR":
 		level = log.ErrorLevel
 	case "FTL", "PNC":
@@ -37,10 +50,10 @@ func (z *zeroToCharmLogger) Write(p []byte) (n int, err error) {
 	return len(p), nil
 }
 
-func SetupLogger(logger *log.Logger) {
+func SetupLogger(logger *log.Logger, level int) {
 	log0.Logger = log0.Output(zerolog.ConsoleWriter{
-		Out: &zeroToCharmLogger{logger},
-		FormatTimestamp: func(i interface{}) string {
+		Out: &zeroToCharmLogger{logger, level},
+		FormatTimestamp: func(i any) string {
 			return ""
 		},
 	})
