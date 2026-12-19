@@ -24,17 +24,17 @@ func (z *zeroToCharmLogger) Write(p []byte) (n int, err error) {
 	case "TRC", "DBG":
 		level = log.DebugLevel
 		if z.level < 3 {
-			return len(p), err
+			return len(p), nil
 		}
 	case "INF":
 		level = log.InfoLevel
 		if z.level < 2 {
-			return len(p), err
+			return len(p), nil
 		}
 	case "WRN":
 		level = log.WarnLevel
 		if z.level < 1 {
-			return len(p), err
+			return len(p), nil
 		}
 	case "ERR":
 		level = log.ErrorLevel
